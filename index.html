@@ -1,0 +1,770 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Guía de Creación de Bots con Python - Cyberpunk Edition</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Roboto+Mono:wght@400;700&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Roboto Mono', monospace;
+            background: #0a0a0f;
+            overflow-x: hidden;
+        }
+        
+        h1, h2, h3 {
+            font-family: 'Orbitron', sans-serif;
+        }
+        
+        /* Starfield Background */
+        #starfield {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+        }
+        
+        .star {
+            position: absolute;
+            background: white;
+            border-radius: 50%;
+            animation: twinkle 3s infinite ease-in-out;
+        }
+        
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.3; transform: scale(1); }
+            50% { opacity: 1; transform: scale(1.2); }
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-20px); }
+        }
+        
+        @keyframes glow-pulse {
+            0%, 100% { 
+                box-shadow: 0 0 20px rgba(0, 255, 255, 0.5),
+                            0 0 40px rgba(0, 255, 255, 0.3),
+                            inset 0 0 20px rgba(0, 255, 255, 0.2);
+            }
+            50% { 
+                box-shadow: 0 0 40px rgba(0, 255, 255, 0.8),
+                            0 0 80px rgba(0, 255, 255, 0.5),
+                            inset 0 0 30px rgba(0, 255, 255, 0.4);
+            }
+        }
+        
+        @keyframes neon-flicker {
+            0%, 100% { opacity: 1; }
+            41% { opacity: 1; }
+            42% { opacity: 0.8; }
+            43% { opacity: 1; }
+            45% { opacity: 0.9; }
+            46% { opacity: 1; }
+        }
+        
+        @keyframes slide-in {
+            from {
+                opacity: 0;
+                transform: translateX(-50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+        
+        .content-wrapper {
+            position: relative;
+            z-index: 1;
+        }
+        
+        .neon-text {
+            color: #0ff;
+            text-shadow: 
+                0 0 10px #0ff,
+                0 0 20px #0ff,
+                0 0 30px #0ff,
+                0 0 40px #0ff;
+            animation: neon-flicker 3s infinite;
+        }
+        
+        .neon-text-pink {
+            color: #f0f;
+            text-shadow: 
+                0 0 10px #f0f,
+                0 0 20px #f0f,
+                0 0 30px #f0f;
+        }
+        
+        .neon-text-green {
+            color: #0f0;
+            text-shadow: 
+                0 0 10px #0f0,
+                0 0 20px #0f0,
+                0 0 30px #0f0;
+        }
+        
+        .cyber-card {
+            background: rgba(10, 10, 20, 0.8);
+            border: 2px solid #0ff;
+            box-shadow: 
+                0 0 20px rgba(0, 255, 255, 0.3),
+                inset 0 0 20px rgba(0, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .cyber-card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(
+                45deg,
+                transparent,
+                rgba(0, 255, 255, 0.1),
+                transparent
+            );
+            transform: rotate(45deg);
+            animation: scan 3s infinite;
+        }
+        
+        @keyframes scan {
+            0% { transform: translateY(-100%) rotate(45deg); }
+            100% { transform: translateY(100%) rotate(45deg); }
+        }
+        
+        .cyber-button {
+            background: rgba(0, 255, 255, 0.1);
+            border: 2px solid #0ff;
+            color: #0ff;
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .cyber-button:hover {
+            background: rgba(0, 255, 255, 0.2);
+            box-shadow: 0 0 20px #0ff;
+            transform: translateX(5px);
+        }
+        
+        .code-cyber {
+            background: linear-gradient(135deg, #0a0a14 0%, #1a1a2e 100%);
+            border: 1px solid #0ff;
+            box-shadow: 0 0 10px rgba(0, 255, 255, 0.2);
+        }
+        
+        .whatsapp-float {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            z-index: 1000;
+            animation: float 3s ease-in-out infinite, glow-pulse 2s infinite;
+        }
+        
+        .whatsapp-float a {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 60px;
+            height: 60px;
+            background: #25D366;
+            border-radius: 50%;
+            border: 2px solid #0ff;
+            box-shadow: 0 0 20px rgba(37, 211, 102, 0.5);
+            transition: all 0.3s;
+        }
+        
+        .whatsapp-float a:hover {
+            transform: scale(1.1);
+            box-shadow: 0 0 30px rgba(37, 211, 102, 0.8);
+        }
+        
+        .badge-cyber {
+            background: rgba(0, 255, 255, 0.1);
+            border: 1px solid #0ff;
+            color: #0ff;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            animation: slide-in 0.5s ease;
+            box-shadow: 0 0 10px rgba(0, 255, 255, 0.3);
+        }
+        
+        .step-cyber {
+            background: rgba(0, 255, 255, 0.05);
+            border-left: 3px solid #0ff;
+            transition: all 0.3s;
+        }
+        
+        .step-cyber:hover {
+            background: rgba(0, 255, 255, 0.1);
+            border-left: 3px solid #f0f;
+            box-shadow: 0 0 20px rgba(0, 255, 255, 0.2);
+        }
+        
+        [x-cloak] { display: none !important; }
+        
+        .scan-line {
+            position: absolute;
+            width: 100%;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, #0ff, transparent);
+            animation: scan-horizontal 2s infinite;
+        }
+        
+        @keyframes scan-horizontal {
+            0% { top: 0; opacity: 0; }
+            50% { opacity: 1; }
+            100% { top: 100%; opacity: 0; }
+        }
+        
+        .glitch {
+            position: relative;
+        }
+        
+        .glitch::before,
+        .glitch::after {
+            content: attr(data-text);
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+        }
+        
+        .glitch::before {
+            animation: glitch-1 0.3s infinite;
+            color: #0ff;
+            z-index: -1;
+        }
+        
+        .glitch::after {
+            animation: glitch-2 0.3s infinite;
+            color: #f0f;
+            z-index: -2;
+        }
+        
+        @keyframes glitch-1 {
+            0% { transform: translate(0); }
+            20% { transform: translate(-2px, 2px); }
+            40% { transform: translate(-2px, -2px); }
+            60% { transform: translate(2px, 2px); }
+            80% { transform: translate(2px, -2px); }
+            100% { transform: translate(0); }
+        }
+        
+        @keyframes glitch-2 {
+            0% { transform: translate(0); }
+            20% { transform: translate(2px, -2px); }
+            40% { transform: translate(2px, 2px); }
+            60% { transform: translate(-2px, -2px); }
+            80% { transform: translate(-2px, 2px); }
+            100% { transform: translate(0); }
+        }
+
+        .sound-toggle {
+            position: fixed;
+            top: 30px;
+            right: 30px;
+            z-index: 1000;
+            background: rgba(0, 255, 255, 0.2);
+            border: 2px solid #0ff;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .sound-toggle:hover {
+            background: rgba(0, 255, 255, 0.4);
+            box-shadow: 0 0 20px #0ff;
+        }
+
+        .sound-toggle.muted {
+            border-color: #f00;
+            background: rgba(255, 0, 0, 0.2);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Starfield Background -->
+    <div id="starfield"></div>
+
+    <!-- Sound Toggle Button -->
+    <div x-data="soundControl" class="sound-toggle" :class="{ 'muted': !soundEnabled }" @click="toggleSound(); playClick()">
+        <svg x-show="soundEnabled" width="25" height="25" fill="#0ff" viewBox="0 0 24 24">
+            <path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/>
+        </svg>
+        <svg x-show="!soundEnabled" width="25" height="25" fill="#f00" viewBox="0 0 24 24">
+            <path d="M16.5 12c0-1.77-1.02-3.29-2.5-4.03v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51C20.63 14.91 21 13.5 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3L3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06c1.38-.31 2.63-.95 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3zM12 4L9.91 6.09 12 8.18V4z"/>
+        </svg>
+    </div>
+
+    <!-- WhatsApp Float Button -->
+    <div class="whatsapp-float" x-data="soundControl">
+        <a href="https://wa.me/5215646828878" target="_blank" rel="noopener noreferrer" @click="playNotification()">
+            <svg width="35" height="35" fill="white" viewBox="0 0 24 24">
+                <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/>
+            </svg>
+        </a>
+    </div>
+
+    <div class="content-wrapper container mx-auto p-4 md:p-8 max-w-6xl" x-data="soundControl">
+        <!-- Cyber Header -->
+        <header class="text-center mb-16 mt-8">
+            <div class="mb-8">
+                <div class="glitch neon-text text-5xl md:text-7xl font-black mb-2" data-text="ABRAHAM OJEDA">
+                    ABRAHAM OJEDA
+                </div>
+                <div class="neon-text-pink text-2xl md:text-3xl font-bold tracking-widest">
+                    &lt; WEB DEVELOPER /&gt;
+                </div>
+                <div class="flex justify-center gap-2 mt-4">
+                    <span class="inline-block w-20 h-1 bg-cyan-400"></span>
+                    <span class="inline-block w-2 h-1 bg-pink-500"></span>
+                    <span class="inline-block w-20 h-1 bg-green-400"></span>
+                </div>
+            </div>
+            
+            <div class="inline-block p-8 cyber-card rounded-3xl mb-8 relative" @mouseenter="playHover()">
+                <div class="scan-line"></div>
+                <h1 class="text-4xl md:text-6xl font-black neon-text mb-4">
+                    🤖 GUÍA DE BOTS
+                </h1>
+                <p class="text-xl text-cyan-300 max-w-2xl mx-auto leading-relaxed">
+                    >> Aprende a crear bots increíbles con Python
+                </p>
+                <p class="text-lg text-pink-400 mt-2">
+                    [ Face Swapping | IA Generativa | Telegram ]
+                </p>
+            </div>
+            
+            <div class="flex gap-3 justify-center flex-wrap">
+                <span class="badge-cyber" @mouseenter="playHover()">🐍 PYTHON</span>
+                <span class="badge-cyber" @mouseenter="playHover()">🤖 TELEGRAM</span>
+                <span class="badge-cyber" @mouseenter="playHover()">🎨 IA GENERATIVA</span>
+                <span class="badge-cyber" @mouseenter="playHover()">📸 COMPUTER VISION</span>
+            </div>
+        </header>
+
+        <main class="space-y-8">
+            <!-- Guía 1: Face Swap Bot -->
+            <section x-data="{ open: true }" class="cyber-card rounded-3xl p-6 md:p-10 transition-all duration-500" @mouseenter="playHover()">
+                <div @click="open = !open; playClick()" class="flex justify-between items-center cursor-pointer group">
+                    <div class="flex items-center gap-4">
+                        <div class="text-5xl">🎭</div>
+                        <h2 class="text-3xl md:text-4xl font-black neon-text">
+                            01. BOT DE FACE SWAP
+                        </h2>
+                    </div>
+                    <div class="w-12 h-12 rounded-full border-2 border-cyan-400 flex items-center justify-center hover:bg-cyan-400/20 transition-all">
+                        <svg :class="{'rotate-180': open}" class="w-6 h-6 text-cyan-400 transform transition-transform duration-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M19 9l-7 7-7-7"></path>
+                        </svg>
+                    </div>
+                </div>
+                
+                <div x-show="open" x-cloak x-transition class="mt-8">
+                    <div class="bg-gradient-to-r from-cyan-900/30 to-purple-900/30 rounded-2xl p-6 mb-6 border-l-4 border-cyan-400">
+                        <p class="text-lg leading-relaxed text-gray-300">
+                            >> Este bot te permitirá <span class="neon-text font-bold">intercambiar caras</span> en imágenes y vídeos usando Python y visión por computadora. 🚀
+                        </p>
+                    </div>
+                    
+                    <!-- Pasos de la Guía 1 -->
+                    <div class="space-y-4">
+                        <div x-data="{ stepOpen: false }">
+                            <button @click="stepOpen = !stepOpen; playExpand()" @mouseenter="playHover()" class="cyber-button step-cyber w-full text-left font-semibold text-lg flex justify-between items-center p-4 rounded-xl">
+                                <span class="flex items-center gap-3">
+                                    <span class="text-2xl">⚙️</span>
+                                    <span>PASO 1: Configuración del Entorno</span>
+                                </span>
+                                <span x-text="stepOpen ? '−' : '+'" class="text-2xl font-bold"></span>
+                            </button>
+                            <div x-show="stepOpen" x-cloak x-transition class="p-6 border-l-4 border-cyan-400 bg-black/40 rounded-b-xl mt-1">
+                                <p class="mb-4 text-gray-300">Crea un entorno virtual para mantener tus dependencias organizadas.</p>
+                                <pre class="code-cyber rounded-xl p-4 text-cyan-300 overflow-x-auto mb-4"><code>python -m venv venv
+source venv/bin/activate  # Windows: venv\Scripts\activate</code></pre>
+                                <p class="mb-4 text-gray-300">Instala las librerías necesarias:</p>
+                                <pre class="code-cyber rounded-xl p-4 text-cyan-300 overflow-x-auto"><code>pip install opencv-python dlib face-recognition numpy</code></pre>
+                            </div>
+                        </div>
+                        
+                        <div x-data="{ stepOpen: false }">
+                            <button @click="stepOpen = !stepOpen; playExpand()" @mouseenter="playHover()" class="cyber-button step-cyber w-full text-left font-semibold text-lg flex justify-between items-center p-4 rounded-xl">
+                                <span class="flex items-center gap-3">
+                                    <span class="text-2xl">👁️</span>
+                                    <span>PASO 2: Detección de Rostros</span>
+                                </span>
+                                <span x-text="stepOpen ? '−' : '+'" class="text-2xl font-bold"></span>
+                            </button>
+                            <div x-show="stepOpen" x-cloak x-transition class="p-6 border-l-4 border-cyan-400 bg-black/40 rounded-b-xl mt-1">
+                                <p class="text-gray-300">Usaremos <code class="bg-cyan-900/50 text-cyan-300 px-2 py-1 rounded border border-cyan-500">face_recognition</code> para localizar los rostros y sus 68 puntos de referencia faciales.</p>
+                                <div class="mt-4 p-4 bg-cyan-900/20 rounded-lg border border-cyan-500">
+                                    <p class="text-sm text-cyan-300">💡 <strong>TIP:</strong> Estos puntos son como un mapa de tu rostro.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div x-data="{ stepOpen: false }">
+                            <button @click="stepOpen = !stepOpen; playExpand()" @mouseenter="playHover()" class="cyber-button step-cyber w-full text-left font-semibold text-lg flex justify-between items-center p-4 rounded-xl">
+                                <span class="flex items-center gap-3">
+                                    <span class="text-2xl">📐</span>
+                                    <span>PASO 3: Mapeo y Deformación</span>
+                                </span>
+                                <span x-text="stepOpen ? '−' : '+'" class="text-2xl font-bold"></span>
+                            </button>
+                            <div x-show="stepOpen" x-cloak x-transition class="p-6 border-l-4 border-cyan-400 bg-black/40 rounded-b-xl mt-1">
+                                <p class="mb-4 text-gray-300">Aquí ocurre la magia ✨. Usamos <span class="neon-text-pink font-bold">Triangulación de Delaunay</span> para dividir y deformar la cara.</p>
+                                <div class="grid md:grid-cols-2 gap-4 mt-4">
+                                    <div class="p-4 bg-purple-900/30 rounded-lg border border-purple-500">
+                                        <p class="font-semibold text-purple-300 mb-2">🔺 Triangulación</p>
+                                        <p class="text-sm text-gray-400">Divide la cara en triángulos</p>
+                                    </div>
+                                    <div class="p-4 bg-pink-900/30 rounded-lg border border-pink-500">
+                                        <p class="font-semibold text-pink-300 mb-2">🔄 Transformación</p>
+                                        <p class="text-sm text-gray-400">Ajusta cada triángulo al destino</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div x-data="{ stepOpen: false }">
+                            <button @click="stepOpen = !stepOpen; playExpand()" @mouseenter="playHover()" class="cyber-button step-cyber w-full text-left font-semibold text-lg flex justify-between items-center p-4 rounded-xl">
+                                <span class="flex items-center gap-3">
+                                    <span class="text-2xl">🎨</span>
+                                    <span>PASO 4: Clonación y Fusión</span>
+                                </span>
+                                <span x-text="stepOpen ? '−' : '+'" class="text-2xl font-bold"></span>
+                            </button>
+                            <div x-show="stepOpen" x-cloak x-transition class="p-6 border-l-4 border-cyan-400 bg-black/40 rounded-b-xl mt-1">
+                                <p class="mb-4 text-gray-300">Usamos <code class="bg-cyan-900/50 text-cyan-300 px-2 py-1 rounded border border-cyan-500">seamlessClone</code> de OpenCV para fusión perfecta.</p>
+                                <div class="p-4 bg-green-900/20 rounded-lg border-l-4 border-green-500">
+                                    <p class="text-sm text-green-300">✅ <strong>RESULTADO:</strong> Fusión perfecta sin bordes visibles.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div x-data="{ stepOpen: false }">
+                            <button @click="stepOpen = !stepOpen; playExpand()" @mouseenter="playHover()" class="cyber-button step-cyber w-full text-left font-semibold text-lg flex justify-between items-center p-4 rounded-xl">
+                                <span class="flex items-center gap-3">
+                                    <span class="text-2xl">🎬</span>
+                                    <span>PASO 5: Aplicación a Vídeos</span>
+                                </span>
+                                <span x-text="stepOpen ? '−' : '+'" class="text-2xl font-bold"></span>
+                            </button>
+                            <div x-show="stepOpen" x-cloak x-transition class="p-6 border-l-4 border-cyan-400 bg-black/40 rounded-b-xl mt-1">
+                                <p class="mb-4 text-gray-300">Procesa cada fotograma del vídeo aplicando el face swap frame a frame.</p>
+                                <div class="flex items-center gap-2 p-3 bg-yellow-900/20 rounded-lg border border-yellow-500">
+                                    <span class="text-2xl">⚡</span>
+                                    <p class="text-sm text-yellow-300"><strong>NOTA:</strong> Considera usar GPU para acelerar.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            
+            <!-- Guía 2: Bot de Telegram -->
+            <section x-data="{ open: true }" class="cyber-card rounded-3xl p-6 md:p-10 transition-all duration-500" @mouseenter="playHover()">
+                <div @click="open = !open; playClick()" class="flex justify-between items-center cursor-pointer group">
+                    <div class="flex items-center gap-4">
+                        <div class="text-5xl">🤖</div>
+                        <h2 class="text-3xl md:text-4xl font-black neon-text-green">
+                            02. BOT DE TELEGRAM + IA
+                        </h2>
+                    </div>
+                    <div class="w-12 h-12 rounded-full border-2 border-green-400 flex items-center justify-center hover:bg-green-400/20 transition-all">
+                        <svg :class="{'rotate-180': open}" class="w-6 h-6 text-green-400 transform transition-transform duration-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M19 9l-7 7-7-7"></path>
+                        </svg>
+                    </div>
+                </div>
+                
+                <div x-show="open" x-cloak x-transition class="mt-8">
+                    <div class="bg-gradient-to-r from-green-900/30 to-cyan-900/30 rounded-2xl p-6 mb-6 border-l-4 border-green-400">
+                        <p class="text-lg leading-relaxed text-gray-300">
+                            >> Bot que genera imágenes con IA usando <span class="neon-text-green font-bold">Telegram</span> y APIs de generación. 🎨✨
+                        </p>
+                    </div>
+                    
+                    <div class="space-y-4">
+                        <div x-data="{ stepOpen: false }">
+                            <button @click="stepOpen = !stepOpen; playExpand()" @mouseenter="playHover()" class="cyber-button step-cyber w-full text-left font-semibold text-lg flex justify-between items-center p-4 rounded-xl border-green-500">
+                                <span class="flex items-center gap-3">
+                                    <span class="text-2xl">📱</span>
+                                    <span>PASO 1: Crea tu Bot con BotFather</span>
+                                </span>
+                                <span x-text="stepOpen ? '−' : '+'" class="text-2xl font-bold text-green-400"></span>
+                            </button>
+                            <div x-show="stepOpen" x-cloak x-transition class="p-6 border-l-4 border-green-400 bg-black/40 rounded-b-xl mt-1">
+                                <p class="mb-4 text-gray-300">Busca <code class="bg-green-900/50 text-green-300 px-2 py-1 rounded border border-green-500">@BotFather</code> en Telegram y usa <code class="bg-green-900/50 text-green-300 px-2 py-1 rounded border border-green-500">/newbot</code></p>
+                                <div class="p-4 bg-red-900/20 rounded-lg border-l-4 border-red-500 mt-4">
+                                    <p class="text-sm text-red-300">🔐 <strong>IMPORTANTE:</strong> Guarda tu token de acceso (API key) en secreto.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div x-data="{ stepOpen: false }">
+                            <button @click="stepOpen = !stepOpen; playExpand()" @mouseenter="playHover()" class="cyber-button step-cyber w-full text-left font-semibold text-lg flex justify-between items-center p-4 rounded-xl border-green-500">
+                                <span class="flex items-center gap-3">
+                                    <span class="text-2xl">🐍</span>
+                                    <span>PASO 2: Código Python</span>
+                                </span>
+                                <span x-text="stepOpen ? '−' : '+'" class="text-2xl font-bold text-green-400"></span>
+                            </button>
+                            <div x-show="stepOpen" x-cloak x-transition class="p-6 border-l-4 border-green-400 bg-black/40 rounded-b-xl mt-1">
+                                <p class="mb-4 text-gray-300">Instala las librerías:</p>
+                                <pre class="code-cyber rounded-xl p-4 text-green-300 overflow-x-auto mb-4"><code>pip install python-telegram-bot google-generativeai requests</code></pre>
+                                <p class="mb-4 text-gray-300">Código del bot:</p>
+                                <pre class="code-cyber rounded-xl p-4 text-green-300 overflow-x-auto text-sm"><code># main.py
+import telegram
+from telegram.ext import Updater, CommandHandler
+import requests
+
+TELEGRAM_TOKEN = "TU_TOKEN"
+IMAGE_API_URL = "URL_API"
+IMAGE_API_KEY = "TU_API_KEY"
+
+def start(update, context):
+    update.message.reply_text('¡Hola! /generate + texto')
+
+def generate_image(update, context):
+    prompt = " ".join(context.args)
+    if not prompt:
+        update.message.reply_text('Uso: /generate un gato')
+        return
+
+    try:
+        headers = {"Authorization": f"Bearer {IMAGE_API_KEY}"}
+        response = requests.post(IMAGE_API_URL, 
+            json={"prompt": prompt}, headers=headers)
+        
+        context.bot.send_photo(
+            chat_id=update.effective_chat.id, 
+            photo=response.content)
+    except Exception as e:
+        update.message.reply_text('Error al generar')
+
+def main():
+    updater = Updater(TELEGRAM_TOKEN, use_context=True)
+    dp = updater.dispatcher
+    dp.add_handler(CommandHandler("start", start))
+    dp.add_handler(CommandHandler("generate", generate_image))
+    updater.start_polling()
+    updater.idle()
+
+if __name__ == '__main__':
+    main()</code></pre>
+                            </div>
+                        </div>
+
+                        <div x-data="{ stepOpen: false }">
+                            <button @click="stepOpen = !stepOpen; playExpand()" @mouseenter="playHover()" class="cyber-button step-cyber w-full text-left font-semibold text-lg flex justify-between items-center p-4 rounded-xl border-green-500">
+                                <span class="flex items-center gap-3">
+                                    <span class="text-2xl">⚡</span>
+                                    <span>PASO 3: Código Node.js</span>
+                                </span>
+                                <span x-text="stepOpen ? '−' : '+'" class="text-2xl font-bold text-green-400"></span>
+                            </button>
+                            <div x-show="stepOpen" x-cloak x-transition class="p-6 border-l-4 border-green-400 bg-black/40 rounded-b-xl mt-1">
+                                <p class="mb-4 text-gray-300">Instala dependencias:</p>
+                                <pre class="code-cyber rounded-xl p-4 text-green-300 overflow-x-auto mb-4"><code>npm init -y
+npm install node-telegram-bot-api axios</code></pre>
+                                <pre class="code-cyber rounded-xl p-4 text-green-300 overflow-x-auto text-sm"><code>// bot.js
+const TelegramBot = require('node-telegram-bot-api');
+const axios = require('axios');
+
+const bot = new TelegramBot('TU_TOKEN', { polling: true });
+
+bot.onText(/\/start/, (msg) => {
+    bot.sendMessage(msg.chat.id, "¡Usa /generate!");
+});
+
+bot.onText(/\/generate (.+)/, async (msg, match) => {
+    const prompt = match[1];
+    
+    try {
+        const response = await axios.post(IMAGE_API_URL, 
+            { prompt },
+            { 
+                headers: { 'Authorization': `Bearer ${KEY}` },
+                responseType: 'arraybuffer'
+            }
+        );
+        
+        const buffer = Buffer.from(response.data, 'binary');
+        bot.sendPhoto(msg.chat.id, buffer);
+    } catch (error) {
+        bot.sendMessage(msg.chat.id, 'Error');
+    }
+});
+
+console.log('Bot iniciado...');</code></pre>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <footer class="text-center mt-16 pb-8">
+            <div class="inline-block p-6 cyber-card rounded-2xl" @mouseenter="playHover()">
+                <p class="text-cyan-300 text-lg">[ CREADO POR <span class="neon-text font-bold">ABRAHAM OJEDA</span> ]</p>
+                <p class="text-sm text-gray-400 mt-2">&lt;/&gt; Web Developer | Bot Creator</p>
+                <div class="flex justify-center gap-2 mt-4">
+                    <span class="inline-block w-12 h-0.5 bg-cyan-400"></span>
+                    <span class="inline-block w-2 h-0.5 bg-pink-500"></span>
+                    <span class="inline-block w-12 h-0.5 bg-green-400"></span>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <script>
+        // Alpine.js Sound Control
+        document.addEventListener('alpine:init', () => {
+            Alpine.data('soundControl', () => ({
+                soundEnabled: true,
+                audioContext: null,
+                
+                init() {
+                    this.audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                },
+                
+                toggleSound() {
+                    this.soundEnabled = !this.soundEnabled;
+                },
+                
+                playClick() {
+                    if (!this.soundEnabled) return;
+                    const ctx = this.audioContext;
+                    const oscillator = ctx.createOscillator();
+                    const gainNode = ctx.createGain();
+                    
+                    oscillator.connect(gainNode);
+                    gainNode.connect(ctx.destination);
+                    
+                    oscillator.frequency.value = 800;
+                    oscillator.type = 'square';
+                    
+                    gainNode.gain.setValueAtTime(0.3, ctx.currentTime);
+                    gainNode.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.1);
+                    
+                    oscillator.start(ctx.currentTime);
+                    oscillator.stop(ctx.currentTime + 0.1);
+                },
+                
+                playHover() {
+                    if (!this.soundEnabled) return;
+                    const ctx = this.audioContext;
+                    const oscillator = ctx.createOscillator();
+                    const gainNode = ctx.createGain();
+                    
+                    oscillator.connect(gainNode);
+                    gainNode.connect(ctx.destination);
+                    
+                    oscillator.frequency.value = 1200;
+                    oscillator.type = 'sine';
+                    
+                    gainNode.gain.setValueAtTime(0.1, ctx.currentTime);
+                    gainNode.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.05);
+                    
+                    oscillator.start(ctx.currentTime);
+                    oscillator.stop(ctx.currentTime + 0.05);
+                },
+                
+                playExpand() {
+                    if (!this.soundEnabled) return;
+                    const ctx = this.audioContext;
+                    const oscillator = ctx.createOscillator();
+                    const gainNode = ctx.createGain();
+                    
+                    oscillator.connect(gainNode);
+                    gainNode.connect(ctx.destination);
+                    
+                    oscillator.frequency.setValueAtTime(400, ctx.currentTime);
+                    oscillator.frequency.exponentialRampToValueAtTime(800, ctx.currentTime + 0.2);
+                    oscillator.type = 'sawtooth';
+                    
+                    gainNode.gain.setValueAtTime(0.2, ctx.currentTime);
+                    gainNode.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.2);
+                    
+                    oscillator.start(ctx.currentTime);
+                    oscillator.stop(ctx.currentTime + 0.2);
+                },
+                
+                playNotification() {
+                    if (!this.soundEnabled) return;
+                    const ctx = this.audioContext;
+                    
+                    // Primer tono
+                    const osc1 = ctx.createOscillator();
+                    const gain1 = ctx.createGain();
+                    osc1.connect(gain1);
+                    gain1.connect(ctx.destination);
+                    osc1.frequency.value = 800;
+                    osc1.type = 'sine';
+                    gain1.gain.setValueAtTime(0.3, ctx.currentTime);
+                    gain1.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.1);
+                    osc1.start(ctx.currentTime);
+                    osc1.stop(ctx.currentTime + 0.1);
+                    
+                    // Segundo tono
+                    const osc2 = ctx.createOscillator();
+                    const gain2 = ctx.createGain();
+                    osc2.connect(gain2);
+                    gain2.connect(ctx.destination);
+                    osc2.frequency.value = 1200;
+                    osc2.type = 'sine';
+                    gain2.gain.setValueAtTime(0.3, ctx.currentTime + 0.1);
+                    gain2.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.2);
+                    osc2.start(ctx.currentTime + 0.1);
+                    osc2.stop(ctx.currentTime + 0.2);
+                }
+            }));
+        });
+        
+        // Generar starfield
+        const starfield = document.getElementById('starfield');
+        const starCount = 200;
+        
+        for (let i = 0; i < starCount; i++) {
+            const star = document.createElement('div');
+            star.className = 'star';
+            star.style.left = Math.random() * 100 + '%';
+            star.style.top = Math.random() * 100 + '%';
+            star.style.width = Math.random() * 3 + 'px';
+            star.style.height = star.style.width;
+            star.style.animationDelay = Math.random() * 3 + 's';
+            star.style.animationDuration = (Math.random() * 3 + 2) + 's';
+            starfield.appendChild(star);
+        }
+    </script>
+
+</body>
+</html>
