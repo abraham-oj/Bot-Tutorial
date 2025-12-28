@@ -37,4 +37,4 @@ pip install opencv-python dlib face-recognition numpy python-telegram-bot
 # 🤖 Guía de Creación de Bots - Cyberpunk Edition
 > **Demo en vivo:** [Acceder a la Guía Interactiva](https://abraham-oj.github.io/Bot-Tutorial/)
 
-📸 Vista Previa
+📸 Vista Previa# Bot-Tutorial
