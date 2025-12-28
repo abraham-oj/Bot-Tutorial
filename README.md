@@ -33,8 +33,16 @@ Si deseas visualizar la guía o probar los componentes:
 Para los bots de Python:
 ```Bash
 pip install opencv-python dlib face-recognition numpy python-telegram-bot
+``` 
 
 # 🤖 Guía de Creación de Bots - Cyberpunk Edition
 > **Demo en vivo:** [Acceder a la Guía Interactiva](https://abraham-oj.github.io/Bot-Tutorial/)
 
-📸 Vista Previa# Bot-Tutorial
+## 📸 Vista Previa
+
+¡Mira la guía interactiva en acción!
+
+![Bot Tutorial Preview](./img/preview.png)
+
+> [!TIP]
+> Puedes ver la versión interactiva aquí: [abraham-oj.github.io/Bot-Tutorial/](https://abraham-oj.github.io/Bot-Tutorial/)
